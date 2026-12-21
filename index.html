@@ -64,7 +64,7 @@ $('rank').innerHTML=ranked.map((r,i)=>r.n.toLowerCase().includes(q)?'<tr><td>'+ 
 $('person').innerHTML='<option value="">الفريق بالكامل</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
 $('day').innerHTML=[...dates].reverse().map(d=>'<option value="'+d+'">'+d+'</option>').join('');
 $('stamp').textContent='آخر بيانات المصدر '+dates.at(-1);
-$('note').textContent='نسخة من تصدير لارك. الإسناد يعتمد على توزيع الوكالات الحالي في المصدر؛ قد تختلف الفترات السابقة عند انتقال الوكالات. تغطية ألماس الغرف الصوتية المنسوب للأسماء '+data.coverage+'%. القيم غير المنسوبة مستبعدة. أعداد المضيفين الشهرية هي مجموع الأعداد اليومية وليست عدد أشخاص فريدين. لا يوجد اتصال تلقائي في هذه النسخة.';
+$('note').textContent='تُحدّث نسخة البيانات يوميًا الساعة 16:00 بتوقيت مصر عند نجاح التحديث المجدول. الإسناد يعتمد على توزيع الوكالات الحالي في المصدر؛ قد تختلف الفترات السابقة عند انتقال الوكالات. تغطية ألماس الغرف الصوتية المنسوب للأسماء '+data.coverage+'%. القيم غير المنسوبة مستبعدة. أعداد المضيفين الشهرية هي مجموع الأعداد اليومية وليست عدد أشخاص فريدين.';
 for(const id of ['person','day','metric'])$(id).addEventListener('change',render);$('search').addEventListener('input',render);
 $('rank').addEventListener('click',e=>{let b=e.target.closest('button[data-person]');if(b){$('person').value=b.dataset.person;render();window.scrollTo({top:0,behavior:'smooth'})}});
 render();
