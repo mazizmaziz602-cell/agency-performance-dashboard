@@ -6,7 +6,7 @@
 <title>Party Chill | Performance Studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#202641;font-family:Segoe UI,Tahoma,Arial,sans-serif}button,select,input{font:inherit}button,select{cursor:pointer}header{background:#171a35;color:white;padding:24px max(5vw,20px) 36px;background-image:radial-gradient(ellipse at 10% 0%,#53418e 0%,transparent 43%),radial-gradient(ellipse at 90% 100%,#273b65 0%,transparent 50%)}.brand{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.08em;font-weight:700;direction:ltr;justify-content:flex-end}.logo{width:35px;height:35px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#bf87ff,#7c63ff);font-size:22px}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-top:32px}h1{font-size:clamp(27px,4vw,46px);margin:0 0 8px;letter-spacing:-.04em}header p{margin:0;color:#d2d2e9;font-size:15px}.stamp{border:1px solid #ffffff30;background:#ffffff13;padding:10px 15px;border-radius:30px;font-size:13px;color:#e1d8ff}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bfa2ff;margin-left:6px}main{max-width:1550px;margin:auto;padding:24px max(4vw,18px) 48px}.filters,.panel,.kpi{background:white;border:1px solid #e1e4ef;box-shadow:0 3px 12px #25264b08;border-radius:20px}.filters{display:flex;gap:18px;align-items:end;padding:16px 20px;flex-wrap:wrap;margin-bottom:20px}.field{display:flex;flex-direction:column;gap:6px;min-width:165px;flex:1}.field label,.muted{color:#626b83;font-size:13px}.field select,.field input{border:1px solid #dce0ed;background:#f8f9fd;border-radius:11px;padding:10px 12px;color:#202641;min-height:43px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.kpi{padding:18px;position:relative;overflow:hidden}.kpi:before{content:'';position:absolute;top:0;right:0;left:0;height:4px;background:var(--accent,#8869ef)}.kpi .label{font-size:13px;color:#626b83}.value{font-size:clamp(22px,2.5vw,36px);font-weight:750;direction:ltr;text-align:right;margin:12px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.sub{font-size:12px;color:#626b83}.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-weight:650;font-size:12px;direction:ltr}.up{background:#e2f6ed;color:#06754c}.down{background:#fce8ea;color:#ae3346}.flat{background:#edf0f7;color:#606a80}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:18px;margin-bottom:18px}.panel{padding:20px;min-width:0}.panel h2{font-size:20px;margin:0 0 4px}.panel p{margin:0}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:15px 0 4px;color:#606a80;font-size:12px}.sw{width:10px;height:10px;display:inline-block;border-radius:3px;margin-left:5px}.chart{width:100%;margin-top:10px;direction:ltr}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart text{font-family:Segoe UI,Arial,sans-serif;fill:#66718a;font-size:12px}.summary{display:grid;gap:12px;margin-top:20px}.lineitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #edf0f6;font-size:13px}.lineitem strong{direction:ltr;font-size:17px}.lineitem:last-child{border:0}.tablewrap{overflow:auto;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf0f6}th{font-weight:600;color:#65708a;background:#f6f7fc}td.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}td button{background:transparent;border:0;color:#5944c3;font-weight:650;text-align:right;padding:3px}.bar{height:6px;background:#eceafa;border-radius:6px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#9c7cf5,#6248cd);border-radius:6px}.note{padding:14px 16px;color:#626b83;border:1px solid #e1e4ef;background:#eef0f8;border-radius:14px;font-size:12px;line-height:1.8;margin-top:18px}.empty{color:#68728a;padding:30px;text-align:center}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #aa93ff;outline-offset:2px}@media(max-width:850px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.kpis{gap:8px}.kpi,.panel{padding:13px}.filters{padding:13px}.value{font-size:22px}}
-.chart{overflow-x:auto}.chart svg{min-width:0}</style>
+.chart{overflow-x:auto}.chart svg{min-width:0}.field[hidden]{display:none!important}</style>
 </head>
 <body>
 <header><div class="brand"><span class="logo">✦</span> PARTY CHILL · PERFORMANCE STUDIO</div>
@@ -18,7 +18,8 @@
 <div class="field"><label for="person">الموظف</label><select id="person"></select></div>
 <div class="field"><label for="metric">مؤشر الأداء</label><select id="metric"><option value="voice">ألماس الغرف الصوتية</option><option value="private">ألماس المحادثات الخاصة</option><option value="gift">عدد المضيفين المستلمين للهدايا</option><option value="live">عدد المضيفين النشطين</option></select></div>
 <div class="field"><label for="periodMode">طريقة العرض</label><select id="periodMode"><option value="daily">يومي</option><option value="monthly">شهري</option></select></div>
-<div class="field"><label id="periodLabel" for="day">تاريخ المقارنة</label><select id="day"></select></div>
+<div class="field" id="dayField"><label for="day">تاريخ المقارنة</label><select id="day"></select></div>
+<div class="field" id="monthField" hidden><label for="monthSelect">شهر المقارنة</label><select id="monthSelect"></select></div>
 <div class="field"><label for="search">بحث في ترتيب الفريق</label><input id="search" placeholder="اكتب اسم الموظف"></div>
 </section>
 <section id="kpis" class="kpis" aria-label="ملخص الأداء"></section>
@@ -92,16 +93,20 @@ function fillPeople(){
  $('person').innerHTML='<option value="">الفريق المحدد بالكامل</option>'+ns.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
  if(ns.includes(old))$('person').value=old;
 }
+const monthEnds=new Map();
+for(const d of dates)monthEnds.set(month(d),d);
+let shownMode='daily',savedDaily=null;
 function fillPeriods(){
- let old=$('day').value,monthly=$('periodMode').value==='monthly',opts;
- $('periodLabel').textContent=monthly?'شهر المقارنة':'تاريخ المقارنة';
- if(monthly){
-   let ends={};for(const d of dates)ends[month(d)]=d;
-   opts=Object.entries(ends).reverse().map(([m,d])=>[d,new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))]);
- }else opts=[...dates].reverse().map(d=>[d,d]);
- $('day').innerHTML=opts.map(([d,label])=>'<option value="'+d+'">'+label+'</option>').join('');
- let selected=monthly?opts.find(([d])=>month(d)===month(old)):opts.find(([d])=>d===old);
- if(selected)$('day').value=selected[0];
+ let mode=$('periodMode').value,old=$('day').value||dates.at(-1),selectedMonth=month(old);
+ if(shownMode==='daily'&&mode==='monthly')savedDaily=old;
+ if(shownMode==='monthly'&&mode==='daily')selectedMonth=$('monthSelect').value||selectedMonth;
+ $('day').innerHTML=[...dates].reverse().map(d=>'<option value="'+d+'">'+d+'</option>').join('');
+ $('monthSelect').innerHTML=[...monthEnds.keys()].reverse().map(m=>'<option value="'+m+'">'+new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))+'</option>').join('');
+ $('monthSelect').value=selectedMonth;
+ $('day').value=mode==='monthly'?monthEnds.get(selectedMonth):(shownMode==='monthly'?(savedDaily&&month(savedDaily)===selectedMonth?savedDaily:monthEnds.get(selectedMonth)):old);
+ $('dayField').hidden=mode==='monthly';
+ $('monthField').hidden=mode!=='monthly';
+ shownMode=mode;
 }
 function render(){
  let p=$('person').value,d=$('day').value;if(!d)return;
@@ -168,6 +173,7 @@ $('stamp').textContent='آخر بيانات المصدر '+dates.at(-1);
 $('note').textContent='تُحدّث نسخة البيانات يوميًا الساعة 16:00 بتوقيت مصر عند نجاح التحديث المجدول. الإسناد يعتمد على توزيع الوكالات الحالي في المصدر؛ قد تختلف الفترات السابقة عند انتقال الوكالات. تغطية ألماس الغرف الصوتية المنسوب للأسماء '+data.coverage+'%. القيم غير المنسوبة مستبعدة. أعداد المضيفين الشهرية هي مجموع الأعداد اليومية وليست عدد أشخاص فريدين.';
 $('groupType').addEventListener('change',()=>{fillGroups();render()});
 $('groupFilter').addEventListener('change',()=>{fillPeople();render()});
+$('monthSelect').addEventListener('change',()=>{let d=monthEnds.get($('monthSelect').value);if(d){$('day').value=d;render()}});
 $('periodMode').addEventListener('change',()=>{fillPeriods();render()});
 for(const id of ['person','day','metric'])$(id).addEventListener('change',render);$('search').addEventListener('input',render);
 $('rank').addEventListener('click',e=>{let b=e.target.closest('button[data-person]');if(b){$('person').value=b.dataset.person;render();window.scrollTo({top:0,behavior:'smooth'})}});
