@@ -6,7 +6,7 @@
 <title>Party Chill | Performance Studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#202641;font-family:Segoe UI,Tahoma,Arial,sans-serif}button,select,input{font:inherit}button,select{cursor:pointer}header{background:#171a35;color:white;padding:24px max(5vw,20px) 36px;background-image:radial-gradient(ellipse at 10% 0%,#53418e 0%,transparent 43%),radial-gradient(ellipse at 90% 100%,#273b65 0%,transparent 50%)}.brand{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.08em;font-weight:700;direction:ltr;justify-content:flex-end}.logo{width:35px;height:35px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#bf87ff,#7c63ff);font-size:22px}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-top:32px}h1{font-size:clamp(27px,4vw,46px);margin:0 0 8px;letter-spacing:-.04em}header p{margin:0;color:#d2d2e9;font-size:15px}.stamp{border:1px solid #ffffff30;background:#ffffff13;padding:10px 15px;border-radius:30px;font-size:13px;color:#e1d8ff}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bfa2ff;margin-left:6px}main{max-width:1550px;margin:auto;padding:24px max(4vw,18px) 48px}.filters,.panel,.kpi{background:white;border:1px solid #e1e4ef;box-shadow:0 3px 12px #25264b08;border-radius:20px}.filters{display:flex;gap:18px;align-items:end;padding:16px 20px;flex-wrap:wrap;margin-bottom:20px}.field{display:flex;flex-direction:column;gap:6px;min-width:165px;flex:1}.field label,.muted{color:#626b83;font-size:13px}.field select,.field input{border:1px solid #dce0ed;background:#f8f9fd;border-radius:11px;padding:10px 12px;color:#202641;min-height:43px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.kpi{padding:18px;position:relative;overflow:hidden}.kpi:before{content:'';position:absolute;top:0;right:0;left:0;height:4px;background:var(--accent,#8869ef)}.kpi .label{font-size:13px;color:#626b83}.value{font-size:clamp(22px,2.5vw,36px);font-weight:750;direction:ltr;text-align:right;margin:12px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.sub{font-size:12px;color:#626b83}.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-weight:650;font-size:12px;direction:ltr}.up{background:#e2f6ed;color:#06754c}.down{background:#fce8ea;color:#ae3346}.flat{background:#edf0f7;color:#606a80}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:18px;margin-bottom:18px}.panel{padding:20px;min-width:0}.panel h2{font-size:20px;margin:0 0 4px}.panel p{margin:0}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:15px 0 4px;color:#606a80;font-size:12px}.sw{width:10px;height:10px;display:inline-block;border-radius:3px;margin-left:5px}.chart{width:100%;margin-top:10px;direction:ltr}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart text{font-family:Segoe UI,Arial,sans-serif;fill:#66718a;font-size:12px}.summary{display:grid;gap:12px;margin-top:20px}.lineitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #edf0f6;font-size:13px}.lineitem strong{direction:ltr;font-size:17px}.lineitem:last-child{border:0}.tablewrap{overflow:auto;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf0f6}th{font-weight:600;color:#65708a;background:#f6f7fc}td.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}td button{background:transparent;border:0;color:#5944c3;font-weight:650;text-align:right;padding:3px}.bar{height:6px;background:#eceafa;border-radius:6px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#9c7cf5,#6248cd);border-radius:6px}.note{padding:14px 16px;color:#626b83;border:1px solid #e1e4ef;background:#eef0f8;border-radius:14px;font-size:12px;line-height:1.8;margin-top:18px}.empty{color:#68728a;padding:30px;text-align:center}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #aa93ff;outline-offset:2px}@media(max-width:850px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.kpis{gap:8px}.kpi,.panel{padding:13px}.filters{padding:13px}.value{font-size:22px}}
-</style>
+.chart{overflow-x:auto}.chart svg{min-width:0}</style>
 </head>
 <body>
 <header><div class="brand"><span class="logo">✦</span> PARTY CHILL · PERFORMANCE STUDIO</div>
@@ -57,10 +57,25 @@ for(let j=0;j<=4;j++){let v=max*j/4,yy=y(v);s+='<line x1="'+L+'" y1="'+yy+'" x2=
 for(let i=0;i<n;i++)if(i===0||i===n-1||(i+1)%5===0)s+='<text x="'+x(i)+'" y="'+(H-9)+'" text-anchor="middle">'+(i+1)+'</text>';
 function series(arr,color){let path='',open=false;arr.forEach((v,i)=>{if(v==null){open=false;return}path+=(open?' L':' M')+x(i)+' '+y(v);open=true});let html='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';arr.forEach((v,i)=>{if(v!=null)html+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="'+color+'"><title>'+(i+1)+': '+fmt(v)+'</title></circle>'});return html}
 s+=series(b,'#18a89a')+series(a,'#7055dc')+'</svg>' ;$(target).innerHTML=s}
-function drawMonthly(p,d,target='monthly'){let months=[...new Set(dates.map(month))].filter(m=>m<=month(d));let vals=months.map(m=>sum(p,m,m===month(d)?daynum(d):31));let max=Math.max(1,...vals.filter(v=>v!=null));let W=900,H=220,L=75,R=20,T=20,B=38,step=(W-L-R)/months.length,bw=Math.min(75,step*.52),y=v=>H-B-v*(H-T-B)/max;let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="الإجمالي الشهري">';
-for(let i=0;i<=4;i++){let yy=y(max*i/4);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e6e9f3"/><text x="'+(L-9)+'" y="'+(yy+4)+'" text-anchor="end">'+short(max*i/4)+'</text>'}
-months.forEach((m,i)=>{let x=L+step*(i+.5),v=vals[i];if(v!=null)s+='<rect x="'+(x-bw/2)+'" y="'+y(v)+'" width="'+bw+'" height="'+Math.max(0,H-B-y(v))+'" rx="6" fill="'+(m===month(d)?'#7055dc':'#b9acee')+'"><title>'+m+': '+fmt(v)+'</title></rect>';s+='<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle">'+m+'</text>'});$(target).innerHTML=s+'</svg>'}
 
+function drawMonthly(p,d,target='monthly'){
+ let months=[...new Set(dates.map(month))].filter(m=>m<=month(d));
+ let vals=months.map(m=>sum(p,m,m===month(d)?daynum(d):31));
+ let max=Math.max(1,...vals.filter(v=>v!=null)),W=Math.max(900,months.length*155+95),H=280,L=75,R=20,T=40,B=38;
+ let step=(W-L-R)/months.length,bw=Math.min(75,step*.52),y=v=>H-B-v*(H-T-B)/max;
+ let label=p?'الاتجاه الشهري للموظف '+p:'الاتجاه الشهري للفريق المحدد';
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'" style="min-width:'+Math.min(W,months.length*125+95)+'px">';
+ for(let i=0;i<=4;i++){let yy=y(max*i/4);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#e6e9f3"/><text x="'+(L-9)+'" y="'+(yy+4)+'" text-anchor="end">'+short(max*i/4)+'</text>'}
+ months.forEach((m,i)=>{
+   let x=L+step*(i+.5),v=vals[i];
+   if(v!=null){
+     s+='<rect x="'+(x-bw/2)+'" y="'+y(v)+'" width="'+bw+'" height="'+Math.max(0,H-B-y(v))+'" rx="6" fill="'+(m===month(d)?'#7055dc':'#b9acee')+'"><title>'+m+': '+fmt(v)+'</title></rect>';
+     s+='<text x="'+x+'" y="'+(y(v)-9)+'" text-anchor="middle" style="fill:#303652;font-weight:700;font-size:13px">'+fmt(v)+'</text>';
+   }else s+='<text x="'+x+'" y="'+(H-B-8)+'" text-anchor="middle">—</text>';
+   s+='<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle">'+m+'</text>';
+ });
+ $(target).innerHTML=s+'</svg>';
+}
 function signed(a,b){
  if(a==null||b==null)return '<span class="badge flat">—</span>';
  let d=a-b;return '<span class="badge '+(d>0?'up':d<0?'down':'flat')+'">'+(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+'</span>';
@@ -111,16 +126,27 @@ function render(){
   '<div class="lineitem"><span>فرق الأرقام</span>'+signed(cur,prior)+'</div><div class="lineitem"><span>التغير النسبي</span>'+change(cur,prior)+'</div>';
  $('comparisonSub').textContent=monthly?(closed?'مقارنة إجمالي الشهرين':'مقارنة الشهرين لنفس عدد الأيام'):'الإجماليات حتى تاريخ المقارنة والشهر السابق كاملًا';
  $('trendTitle').textContent=monthly?'الاتجاه الشهري':'الاتجاه اليومي';
- $('trendSub').textContent=monthly?'إجمالي كل شهر حتى الشهر المختار':'أداء الشهر المختار مقابل نفس أيام الشهر السابق';
+ $('trendSub').textContent=monthly?('إجمالي كل شهر حتى الشهر المختار · '+(p||'الفريق المحدد')):'أداء الشهر المختار مقابل نفس أيام الشهر السابق';
  $('trendLegend').style.display=monthly?'none':'flex';
- $('detailTitle').textContent=monthly?'التفصيل اليومي':'تطور الإجمالي الشهري';
- $('detailSub').textContent=monthly?'أيام الشهر المختار مقابل أيام الشهر السابق':'إجمالي القيم المتاحة لكل شهر حتى التاريخ المختار';
+ $('detailTitle').textContent=monthly?'التفصيل اليومي':('تطور الإجمالي الشهري · '+(p||'الفريق المحدد'));
+ $('detailSub').textContent=monthly?'أيام الشهر المختار مقابل أيام الشهر السابق':'إجمالي القيم المتاحة لكل شهر حتى التاريخ المختار · '+(p||'الفريق المحدد');
  if(monthly){drawMonthly(p,d,'daily');drawDaily(p,d,'monthly')}else{drawDaily(p,d,'daily');drawMonthly(p,d,'monthly')}
- let ns=activeNames(),ranked=ns.map(nm=>({n:nm,t:val(nm,d),c:sum(nm,m,n),b:sum(nm,prev,priorDays)})).sort((a,b)=>(b.c??-1)-(a.c??-1));
- $('rankHead').innerHTML='<tr><th>الترتيب</th><th>الموظف</th>'+(monthly?'':'<th>اليوم</th>')+'<th>إجمالي الشهر</th><th>الفترة السابقة</th><th>التغير</th><th>الحصة</th></tr>';
- $('rankSub').textContent='مرتّب حسب إجمالي الشهر للفترة المختارة. اضغط على الاسم لعرض تفاصيله.';
- let q=$('search').value.toLowerCase(),all=sum('',m,n)||0;
- $('rank').innerHTML=ranked.map((r,i)=>r.n.toLowerCase().includes(q)?'<tr><td>'+(i+1)+'</td><td><button data-person="'+esc(r.n)+'">'+esc(r.n)+'</button></td>'+(monthly?'':'<td class="num">'+fmt(r.t)+'</td>')+'<td class="num">'+fmt(r.c)+'</td><td class="num">'+fmt(r.b)+'</td><td>'+change(r.c,r.b)+'</td><td><div class="bar"><i style="width:'+Math.min(100,all&&r.c!=null?r.c/all*100:0)+'%"></i></div></td></tr>':'').join('')||'<tr><td colspan="7" class="empty">لا توجد نتائج</td></tr>';
+
+ let rankEnd=dates.filter(x=>month(x)===m).at(-1),rankN=daynum(rankEnd);
+ let rankPrior=rankN===lastDay(m)?lastDay(prev):Math.min(rankN,lastDay(prev));
+ let ranked=activeNames().map(nm=>{
+   let c=sum(nm,m,rankN),b=sum(nm,prev,rankPrior);
+   return {n:nm,c,b,delta:c==null||b==null?null:c-b};
+ }).sort((a,b)=>a.delta==null?(b.delta==null?a.n.localeCompare(b.n):1):b.delta==null?-1:b.delta-a.delta||a.n.localeCompare(b.n));
+ $('rankHead').innerHTML='<tr><th>الترتيب</th><th>الموظف</th><th>الشهر المختار</th><th>الفترة السابقة</th><th>فرق الأرقام</th><th>نسبة التغير</th></tr>';
+ $('rankSub').textContent='مرتّب حسب أكبر زيادة رقمية في '+m+' حتى '+rankEnd+' مقارنة بالفترة السابقة. من لا تتوفر له مقارنة يظهر دون ترتيب.';
+ let q=$('search').value.toLowerCase(),rank=0,lastDelta=null,position=0;
+ $('rank').innerHTML=ranked.map(r=>{
+   if(r.delta!=null){position++;if(lastDelta!==r.delta)rank=position;lastDelta=r.delta}
+   let place=r.delta==null?'—':rank;
+   if(!r.n.toLowerCase().includes(q))return '';
+   return '<tr><td>'+place+'</td><td><button data-person="'+esc(r.n)+'">'+esc(r.n)+'</button></td><td class="num">'+fmt(r.c)+'</td><td class="num">'+fmt(r.b)+'</td><td>'+signed(r.c,r.b)+'</td><td>'+change(r.c,r.b)+'</td></tr>';
+ }).join('')||'<tr><td colspan="6" class="empty">لا توجد نتائج</td></tr>';
  renderTeams(d,monthly,priorDays);
 }
 function renderTeams(d,monthly,priorDays){
