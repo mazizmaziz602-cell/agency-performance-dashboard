@@ -37,7 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div class="field"><label for="groupType">تقسيم الفرق حسب</label><select id="groupType"><option value="cn">المشرف CN</option><option value="role">نوع الفريق</option></select></div>
 <div class="field"><label for="groupFilter">الفريق</label><select id="groupFilter"></select></div>
 <div class="field"><label for="person">الموظف</label><select id="person"></select></div>
-<div class="field"><label for="metric">مؤشر الأداء</label><select id="metric"><option value="voice">ألماس الغرف الصوتية</option><option value="private">ألماس المحادثات الخاصة</option><option value="gift">عدد المضيفين المستلمين للهدايا</option><option value="live">عدد المضيفين النشطين</option><option value="vipAgencies">VIP With agencies</option><option value="vipRecharge">VIP Supporters Recharge</option></select></div>
+<div class="field"><label for="metric">مؤشر الأداء</label><select id="metric"><option value="voice">ألماس الغرف الصوتية</option><option value="private">ألماس المحادثات الخاصة</option><option value="gift">عدد Anchors المستلمين للهدايا</option><option value="live">عدد Anchors النشطين</option><option value="vipAgencies">VIP With agencies</option><option value="vipRecharge">VIP Supporters Recharge</option></select></div>
 <div class="field" id="periodField"><label for="periodMode">طريقة العرض</label><select id="periodMode"><option value="daily">يومي</option><option value="monthly">شهري</option></select></div>
 <div class="field" id="dayField"><label for="day">تاريخ المقارنة</label><select id="day"></select></div>
 <div class="field" id="monthField" hidden><label for="monthSelect">Comparison month</label><select id="monthSelect"></select></div>
@@ -250,7 +250,7 @@ function renderTeams(d,monthly,priorDays){
 $('person').innerHTML='<option value="">الفريق المحدد بالكامل</option>';
 fillGroups();fillPeriods();
 $('stamp').textContent='آخر بيانات المصدر '+dates.at(-1);
-$('note').textContent='تُحدّث نسخة البيانات يوميًا الساعة 16:00 بتوقيت مصر عند نجاح التحديث المجدول. الإسناد يعتمد على توزيع الوكالات الحالي في المصدر؛ قد تختلف الفترات السابقة عند انتقال الوكالات. تغطية ألماس الغرف الصوتية المنسوب للأسماء '+data.coverage+'%. القيم غير المنسوبة مستبعدة. أعداد المضيفين الشهرية هي مجموع الأعداد اليومية وليست عدد أشخاص فريدين.';
+$('note').textContent='تُحدّث نسخة البيانات يوميًا الساعة 16:00 بتوقيت مصر عند نجاح التحديث المجدول. الإسناد يعتمد على توزيع الوكالات الحالي في المصدر؛ قد تختلف الفترات السابقة عند انتقال الوكالات. تغطية ألماس الغرف الصوتية المنسوب للأسماء '+data.coverage+'%. القيم غير المنسوبة مستبعدة. أعداد Anchors الشهرية هي مجموع الأعداد اليومية وليست عدد أشخاص فريدين.';
 baseNote=$('note').textContent;
 $('groupType').addEventListener('change',()=>{fillGroups();render()});
 $('groupFilter').addEventListener('change',()=>{
