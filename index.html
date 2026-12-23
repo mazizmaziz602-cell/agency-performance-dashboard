@@ -139,10 +139,16 @@ function sourceSum(p,m,through){
  if(metricKey()!=='voice'||vipMode())return undefined;
  const period=snapshotPeriod(m,through);if(!period)return undefined;
  if(p){let r=data.comparison?.[p];return scopeBd&&r?.role==='BD'?undefined:r?.sourceSnapshot?.[period]}
- if(scopeRoles||scopeCns||scopePeople||scopeBd){
+ if(scopePeople||scopeBd){
    const ns=activeNames(), snapshots=ns.map(n=>data.comparison?.[n]?.sourceSnapshot);
    if(!ns.length||snapshots.some(s=>!s))return undefined;
    return snapshots.reduce((a,s)=>a+s[period],0);
+ }
+ if(scopeRoles||scopeCns){
+   const type=$('groupType').value;
+   const rows=Object.entries(data.comparison||{}).filter(([name,r])=>groupMatches(type==='cn'?r.cn:r.role)&&inScope(r.role,r.cn,name)).map(([,r])=>r);
+   if(!rows.length||rows.some(r=>!r.sourceSnapshot))return undefined;
+   return rows.reduce((a,r)=>a+r.sourceSnapshot[period],0);
  }
  if($('groupType').value!=='role'||$('bdType').value!=='all'||!selectedGroups.size||[...selectedGroups].some(g=>!['ACM','BD'].includes(g)))return undefined;
  const rows=Object.values(data.comparison||{}).filter(r=>selectedGroups.has(r.role));
