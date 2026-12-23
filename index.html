@@ -98,8 +98,14 @@ const rechargeMode=()=>$('metric').value==='vipRecharge';
 const metricKey=()=>$('metric').value==='vipAgencies'?'voice':$('metric').value;
 let baseNote='';
 let selectedGroups=new Set(['ACM','BD']),groupOptions=[];
+let scopeRoles=null,scopeCns=null,scopePeople=null,scopeBd=null;
 const groupMatches=v=>selectedGroups.size===0||selectedGroups.has(v);
 function roleCategory(role){let r=String(role||'').toUpperCase();return ['BD','O-BD','P-BD'].includes(r)?'BD':role}
+function inScope(role,cn,name){
+ return (!scopeRoles||scopeRoles.has(roleCategory(role)))&&(!scopeCns||scopeCns.has(cn))&&
+  (!scopePeople||scopePeople.has(name))&&
+  (!scopeBd||roleCategory(role)!=='BD'||scopeBd.has(String(role).toUpperCase()));
+}
 function roleMatches(role){
  const category=roleCategory(role),sub=$('bdType').value;
  return groupMatches(category)&&(category!=='BD'||$('groupType').value!=='role'||!selectedGroups.has('BD')||sub==='all'||String(role).toUpperCase()===sub);
@@ -119,8 +125,8 @@ function updateGroupSummary(){
  $('groupSummary').title=vals.join(' · ');
  $('groupMenu').querySelectorAll('input').forEach(el=>el.checked=selectedGroups.has(el.value));
 }
-function vipSelected(){let type=$('groupType').value;return vipEntries.filter(v=>groupMatches(type==='cn'?v.cn:'VIP'))}
-function activeNames(){let type=$('groupType').value;return names.filter(n=>(!vipMode()||data.groups[n].role.toUpperCase()==='VIP')&&(type==='role'?roleMatches(data.groups[n].role):groupMatches(data.groups[n].cn)))}
+function vipSelected(){let type=$('groupType').value;return vipEntries.filter(v=>groupMatches(type==='cn'?v.cn:'VIP')&&inScope('VIP',v.cn,v.name))}
+function activeNames(){let type=$('groupType').value;return names.filter(n=>inScope(data.groups[n].role,data.groups[n].cn,n)&&(!vipMode()||data.groups[n].role.toUpperCase()==='VIP')&&(type==='role'?roleMatches(data.groups[n].role):groupMatches(data.groups[n].cn)))}
 function val(p,d){let metric=metricKey();if(p)return people[p]&&Object.hasOwn(people[p],d)?people[p][d][metric]:null;let found=false,sum=0;for(const n of activeNames()){if(Object.hasOwn(people[n],d)){found=true;sum+=people[n][d][metric]}}return found?sum:null}
 function snapshotPeriod(m,through){
  const latest=dates.at(-1),current=month(latest),previous=prevMonth(latest),n=daynum(latest);
@@ -132,7 +138,12 @@ function snapshotPeriod(m,through){
 function sourceSum(p,m,through){
  if(metricKey()!=='voice'||vipMode())return undefined;
  const period=snapshotPeriod(m,through);if(!period)return undefined;
- if(p){let r=data.comparison?.[p];return r?.sourceSnapshot?.[period]}
+ if(p){let r=data.comparison?.[p];return scopeBd&&r?.role==='BD'?undefined:r?.sourceSnapshot?.[period]}
+ if(scopeRoles||scopeCns||scopePeople||scopeBd){
+   const ns=activeNames(), snapshots=ns.map(n=>data.comparison?.[n]?.sourceSnapshot);
+   if(!ns.length||snapshots.some(s=>!s))return undefined;
+   return snapshots.reduce((a,s)=>a+s[period],0);
+ }
  if($('groupType').value!=='role'||$('bdType').value!=='all'||!selectedGroups.size||[...selectedGroups].some(g=>!['ACM','BD'].includes(g)))return undefined;
  const rows=Object.values(data.comparison||{}).filter(r=>selectedGroups.has(r.role));
  if(!rows.length||rows.some(r=>!r.sourceSnapshot))return undefined;
@@ -204,12 +215,12 @@ function fillPeriods(){
  shownMode=mode;
 }
 function renderAcmComparison(d,monthly){
- const panel=$('acmComparison');panel.hidden=vipMode();
+ const panel=$('acmComparison');panel.hidden=vipMode()||!!scopeBd||!!scopePeople;
  if(panel.hidden)return;
  const m=month(d),prev=prevMonth(d),n=daynum(d),through=monthly&&n===lastDay(m)?lastDay(prev):Math.min(n,lastDay(prev));
  const type=$('groupType').value;
  function period(days,mo,end){let found=false,total=0;for(const [date,v] of Object.entries(days)){if(month(date)===mo&&daynum(date)<=end){found=true;total+=v[metricKey()]||0}}return found?total:null}
- const rows=Object.entries(data.comparison||{}).filter(([name,r])=>groupMatches(type==='cn'?r.cn:r.role)).map(([name,r])=>{
+ const rows=Object.entries(data.comparison||{}).filter(([name,r])=>groupMatches(type==='cn'?r.cn:r.role)&&inScope(r.role,r.cn,name)).map(([name,r])=>{
    const sub=$('bdType').value;
    const part=type==='role'&&selectedGroups.has('BD')&&r.role==='BD'&&sub!=='all'?(r.byRole?.[sub]||{days:{}}):r;
    const snapshot=metricKey()==='voice'&&d===data.comparisonSnapshotDate&&part===r?r.sourceSnapshot:null;
@@ -427,6 +438,215 @@ document.querySelectorAll('#uiLanguage button').forEach(b=>b.onclick=()=>{
 apply();observe();
 })();
 </script>
+
+<style>
+.multi-shell #multiFilters,.multi-shell #multiViews{margin-bottom:18px}
+.multi-shell main > :not(#multiFilters):not(#multiViews){display:none!important}
+.multi-shell #multiFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+.multi-field{min-width:0;position:relative;display:flex;flex-direction:column;gap:6px}
+.multi-field>span,.view-controls label{font-size:13px;color:var(--muted)}
+.multi-field details{position:relative}
+.multi-field summary{list-style:none;background:#10172a;border:1px solid #34405c;border-radius:11px;padding:11px 12px;min-height:43px;color:var(--text);cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.multi-field summary::-webkit-details-marker{display:none}
+.multi-field summary:after{content:'▾';color:var(--violet);flex:none}
+.multi-field summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.multi-options{position:absolute;top:calc(100% + 5px);inset-inline:0;min-width:210px;max-height:300px;overflow:auto;z-index:20;background:#192137;border:1px solid #465174;border-radius:12px;padding:8px;box-shadow:0 12px 30px #05081180}
+.multi-options label{display:flex;align-items:center;gap:9px;padding:8px;color:var(--text);cursor:pointer;border-radius:7px}
+.multi-options label:hover{background:#293248}
+.multi-options input{width:16px;height:16px;accent-color:var(--violet);margin:0}
+.multi-options button{border:0;border-radius:7px;padding:7px 10px;background:#293248;color:var(--text);margin:3px}
+.multi-field.compact{width:185px;max-width:100%}
+.view-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.view-controls label{display:flex;flex-direction:column;gap:5px}
+.view-controls select{background:#10172a;border:1px solid #34405c;color:var(--text);border-radius:9px;padding:9px}
+#multiViews iframe{display:block;width:100%;border:0;min-height:350px;background:transparent}
+#multiViews .muted{margin:8px 0 14px}
+body.multi-embed header,body.multi-embed main > .filters{display:none!important}
+body.multi-embed main{padding:0;max-width:none}
+body.multi-embed{background:transparent}
+@media(max-width:480px){.multi-shell #multiFilters{grid-template-columns:1fr 1fr}.multi-field.compact{width:auto}.multi-options{min-width:160px}}
+</style>
+<script>
+(()=>{
+ const embedded=window.__partyEmbedConfig;
+ if(embedded){
+   document.body.classList.add('multi-embed');
+   try{
+     const cfg=embedded;
+     scopeRoles=cfg.roles?new Set(cfg.roles):null;
+     scopeCns=cfg.cns?new Set(cfg.cns):null;
+     scopePeople=cfg.people?new Set(cfg.people):null;
+     scopeBd=cfg.bd?new Set(cfg.bd):null;
+     $('groupType').value=cfg.group;
+     selectedGroups=new Set(cfg.group==='role'?(cfg.roles||[]):(cfg.cns||[]));
+     $('metric').value=cfg.metric;
+     $('periodMode').value=cfg.mode;
+     fillGroups();
+     if(cfg.date){
+       fillPeriods();
+       if(dates.includes(cfg.date))$('day').value=cfg.date;
+       if(cfg.mode==='monthly')$('monthSelect').value=month(cfg.date);
+     }else fillPeriods();
+     if(cfg.people?.length===1&&[...$('person').options].some(o=>o.value===cfg.people[0]))$('person').value=cfg.people[0];
+     render();
+   }catch(e){$('note').textContent='تعذر عرض الفلاتر المحددة.'}
+   const resize=()=>parent.postMessage({type:'party-dashboard-height',height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)+20},'*');
+   new ResizeObserver(resize).observe(document.querySelector('main'));
+   window.addEventListener('load',resize);
+   return;
+ }
+ const baseDocument='<!doctype html>'+document.documentElement.outerHTML;
+ document.body.classList.add('multi-shell');
+ const main=document.querySelector('main');
+ const filters=document.createElement('section');filters.id='multiFilters';filters.className='filters';
+ const views=document.createElement('section');views.id='multiViews';
+ main.prepend(views);main.prepend(filters);
+ const latest=dates.at(-1), allMonths=[...monthEnds.keys()].reverse();
+ const state={group:['role'],teams:['role:ACM','role:BD'],bd:[],people:[],metric:['voice'],mode:['daily'],day:[latest],month:[month(latest)]};
+ const active={group:'role',metric:'voice',mode:'daily',day:latest,month:month(latest)};
+ const labels={
+  group:['تقسيم الفرق حسب','Group teams by'],teams:['الفريق','Team'],bd:['فئة BD','BD category'],
+  people:['الموظف','Employee'],metric:['مؤشر الأداء','Performance metric'],mode:['طريقة العرض','Display mode'],
+  day:['تاريخ المقارنة','Comparison date'],month:['شهر المقارنة','Comparison month'],
+  all:['الكل','All'],views:['عرض النتائج','Result view'],hint:['يمكنك اختيار أكثر من قيمة. بدّل العرض لمراجعة كل مقارنة على حدة.','Select multiple values. Switch views to inspect each comparison.'],
+  role:['نوع الفريق','Team type'],cn:['المشرف CN','CN Supervisor'],daily:['يومي','Daily'],monthly:['شهري','Monthly'],
+  voice:['ألماس الغرف الصوتية','Audio room diamonds'],private:['ألماس المحادثات الخاصة','Private chat diamonds'],
+  gift:['عدد المضيفين المستلمين للهدايا','Anchors receiving gifts'],live:['عدد المضيفين النشطين','Active Anchors'],
+  vipAgencies:['VIP مع الوكالات','VIP With agencies'],vipRecharge:['شحن داعمي VIP','VIP Supporters Recharge'],
+  general:['BD العام','General BD']
+ };
+ const tr=k=>labels[k]?.[document.documentElement.lang==='en'?1:0]||k;
+ const opt=(v,l=v)=>({v,l});
+ const monthLabel=m=>new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-US':'ar-EG',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'));
+ const roles=[...new Set(names.map(n=>roleCategory(data.groups[n].role)))].sort();
+ const cns=[...new Set(names.map(n=>data.groups[n].cn).concat(vipEntries.map(v=>v.cn)))].sort();
+ function teamScopes(){
+   const r=state.teams.filter(v=>v.startsWith('role:')).map(v=>v.slice(5));
+   const c=state.teams.filter(v=>v.startsWith('cn:')).map(v=>v.slice(3));
+   return {roles:r.length?r:null,cns:c.length?c:null};
+ }
+ function options(key){
+   if(key==='group')return ['role','cn'].map(v=>opt(v,tr(v)));
+   if(key==='teams')return [
+     ...(state.group.includes('role')?roles.map(v=>opt('role:'+v,v)):[]),
+     ...(state.group.includes('cn')?cns.map(v=>opt('cn:'+v,v)):[])
+   ];
+   if(key==='bd')return ['O-BD','P-BD','BD'].map(v=>opt(v,v==='BD'?tr('general'):v));
+   if(key==='people'){
+     const {roles:r,cns:c}=teamScopes();
+     const ns=names.filter(n=>{const g=data.groups[n];return (!r||r.includes(roleCategory(g.role)))&&(!c||c.includes(g.cn))&&
+       (!state.bd.length||roleCategory(g.role)!=='BD'||state.bd.includes(String(g.role).toUpperCase()))});
+     const vip=state.metric.some(v=>v==='vipRecharge')&&(!r||r.includes('VIP'))?vipEntries.filter(v=>!c||c.includes(v.cn)).map(v=>v.name):[];
+     return [...new Set([...ns,...vip])].sort().map(v=>opt(v));
+   }
+   if(key==='metric')return ['voice','private','gift','live','vipAgencies','vipRecharge'].map(v=>opt(v,tr(v)));
+   if(key==='mode')return ['daily','monthly'].map(v=>opt(v,tr(v)));
+   if(key==='day')return [...dates].reverse().map(v=>opt(v));
+   if(key==='month')return allMonths.map(v=>opt(v,monthLabel(v)));
+   return [];
+ }
+ const optional=new Set(['teams','bd','people']);
+ function normalize(){
+   for(const key of ['teams','bd','people']){
+     const allowed=new Set(options(key).map(o=>o.v));
+     state[key]=state[key].filter(v=>allowed.has(v));
+   }
+   for(const key of ['group','metric','mode','day','month']){
+     if(!state[key].includes(active[key]))active[key]=state[key][0];
+   }
+ }
+ function closeMenus(except){filters.querySelectorAll('details[open]').forEach(d=>{if(d!==except)d.open=false})}
+ function renderFilters(openKey=null){
+   normalize();filters.replaceChildren();
+   const rechargeOnly=state.metric.every(v=>v==='vipRecharge');
+   const keys=['group','teams',...(state.group.includes('role')&&(!state.teams.length||state.teams.includes('role:BD'))?['bd']:[]),'people','metric',
+    ...(rechargeOnly?[]:['mode',...(state.mode.includes('daily')?['day']:[]),...(state.mode.includes('monthly')?['month']:[])])];
+   for(const key of keys){
+     const field=document.createElement('div');field.className='multi-field'+(key==='month'||key==='day'?' compact':'');
+     const label=document.createElement('span');label.textContent=tr(key);field.append(label);
+     const details=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('span');
+     const opts=options(key),selected=state[key];
+     text.textContent=selected.length?opts.filter(o=>selected.includes(o.v)).map(o=>o.l).join(' · '):tr('all');
+     summary.title=text.textContent;summary.append(text);details.append(summary);
+     const menu=document.createElement('div');menu.className='multi-options';
+     const all=document.createElement('button');all.type='button';all.textContent=tr('all');
+     all.onclick=()=>{state[key]=optional.has(key)?[]:opts.map(o=>o.v);if(key==='group'){state.teams=[];state.bd=[];state.people=[]}renderFilters();renderView()};menu.append(all);
+     for(const o of opts){
+       const l=document.createElement('label'),input=document.createElement('input'),t=document.createElement('span');
+       input.type='checkbox';input.checked=selected.includes(o.v);t.textContent=o.l;l.append(input,t);menu.append(l);
+       input.onchange=()=>{
+         let values=new Set(state[key]);if(input.checked)values.add(o.v);else values.delete(o.v);
+         if(!values.size&&!optional.has(key)){input.checked=true;return}
+         state[key]=opts.filter(x=>values.has(x.v)).map(x=>x.v);
+         if(key==='group'){state.teams=[];state.bd=[];state.people=[]}
+         if(key==='metric'&&state.metric.every(v=>['vipAgencies','vipRecharge'].includes(v))&&state.group.includes('role')&&state.teams.length){
+           state.teams=state.teams.filter(v=>!v.startsWith('role:')).concat('role:VIP');state.bd=[];state.people=[];
+         }
+         renderFilters(key);renderView();
+       };
+     }
+     details.append(menu);field.append(details);filters.append(field);
+     details.ontoggle=()=>{if(details.open)closeMenus(details)};
+     if(openKey===key)details.open=true;
+   }
+ }
+ function renderView(){
+   normalize();
+   const nav=document.createElement('div');nav.className='view-controls';
+   function selector(key,values){
+     if(values.length<2)return;
+     if(!values.includes(active[key]))active[key]=values[0];
+     const label=document.createElement('label');label.textContent=tr(key);
+     const select=document.createElement('select');
+     for(const value of values){
+       const o=document.createElement('option');o.value=value;
+       o.textContent=options(key).find(x=>x.v===value)?.l||value;select.append(o);
+     }
+     select.value=active[key];select.onchange=()=>{active[key]=select.value;renderView()};
+     label.append(select);nav.append(label);
+   }
+   selector('group',state.group);selector('metric',state.metric);
+   const recharge=active.metric==='vipRecharge';
+   if(!recharge){selector('mode',state.mode);selector(active.mode==='monthly'?'month':'day',state[active.mode==='monthly'?'month':'day'])}
+   const scopes=teamScopes();
+   const cfg={group:active.group,metric:active.metric,mode:active.mode,
+     date:recharge?null:(active.mode==='monthly'?monthEnds.get(active.month):active.day),
+     roles:scopes.roles,cns:scopes.cns,bd:state.bd.length?state.bd:null,people:state.people.length?state.people:null};
+   if(!views.querySelector('.view-heading')){
+     const h=document.createElement('div');h.className='view-heading';views.append(h);
+   }
+   const heading=views.querySelector('.view-heading');heading.replaceChildren();
+   if(nav.children.length){
+     const hint=document.createElement('p');hint.className='muted';hint.textContent=tr('hint');heading.append(hint,nav);
+   }
+   let frame=views.querySelector('iframe');
+   if(!frame){
+     frame=document.createElement('iframe');frame.title=tr('views');views.append(frame);
+   }
+   const signature=JSON.stringify(cfg)+'|'+document.documentElement.lang;
+   if(frame.dataset.config!==signature){
+     frame.dataset.config=signature;
+     const safe=JSON.stringify(cfg).replace(/</g,'\\u003c');
+     const setup='<scr'+'ipt>window.__partyEmbedConfig='+safe+';</scr'+'ipt>';
+     frame.srcdoc=baseDocument.replace('<head>','<head>'+setup);
+   }
+ }
+ window.addEventListener('message',e=>{
+   const frame=views.querySelector('iframe');
+   if(e.source===frame?.contentWindow&&e.data?.type==='party-dashboard-height'&&Number.isFinite(e.data.height))
+     frame.style.height=Math.max(350,e.data.height)+'px';
+ });
+ document.addEventListener('click',e=>{if(!filters.contains(e.target))closeMenus()});
+ filters.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){const d=filters.querySelector('details[open]');if(d){d.open=false;d.querySelector('summary').focus()}}
+ });
+ document.querySelectorAll('#uiLanguage button').forEach(b=>b.addEventListener('click',()=>{
+   renderFilters();renderView();
+ }));
+ renderFilters();renderView();
+})();
+</script>
+
 
 </body>
 </html>
