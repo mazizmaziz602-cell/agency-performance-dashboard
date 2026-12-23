@@ -635,7 +635,7 @@ body.multi-embed{background:transparent}
   gamingWin:['ألماس الفوز في اللعب','Gaming winning diamonds'],
   gamingBenefits:['مكافآت اللعب','Game benefits'],
   gamingBet:['ألماس الرهانات','Bet diamonds'],
-  performance:['أداء الفريق','Team performance'],gaming:['لاعبو VIP','VIP Gamers'],
+  performance:['أداء الفريق','Team performance'],gaming:['لاعبو VIP','VIP Gamers'],vipGamers:['لاعبو VIP','VIP Gamers'],
   category:['الفئة','Category'],
   selectRequired:['اختر قيمة واحدة على الأقل من كل فلتر لعرض النتائج.','Select at least one value in each required filter to view results.'],
   general:['BD العام','General BD']
@@ -646,7 +646,7 @@ body.multi-embed{background:transparent}
  const roles=[...new Set(names.map(n=>roleCategory(data.groups[n].role)))].sort();
  const cns=[...new Set(names.map(n=>data.groups[n].cn).concat(vipEntries.map(v=>v.cn),gamingEntries.map(v=>v.cn)))].sort();
  const gamingMetrics=['gamingWin','gamingBenefits','gamingBet'];
- const gamingSelected=()=>category==='gaming';
+ const gamingSelected=()=>false;
  function teamScopes(){
    const r=state.teams.filter(v=>v.startsWith('role:')).map(v=>v.slice(5));
    const c=state.teams.filter(v=>v.startsWith('cn:')).map(v=>v.slice(3));
@@ -663,10 +663,12 @@ body.multi-embed{background:transparent}
      const {roles:r,cns:c}=teamScopes();
      const ns=names.filter(n=>{const g=data.groups[n];return (!r||r.includes(roleCategory(g.role)))&&(!c||c.includes(g.cn))&&
        (!state.bd.length||roleCategory(g.role)!=='BD'||state.bd.includes(String(g.role).toUpperCase()))});
-     const vip=(gamingSelected()||state.metric.includes('vipRecharge'))&&(!r||r.includes('VIP'))?(gamingSelected()?gamingEntries:vipEntries).filter(v=>!c||c.includes(v.cn)).map(v=>v.name):[];
+     const vip=[...(state.metric.includes('vipGamers')?gamingEntries:[]),
+       ...(state.metric.some(v=>['vipRecharge','vipAgencies'].includes(v))?vipEntries:[])]
+       .filter(v=>!c||c.includes(v.cn)).map(v=>v.name);
      return [...new Set([...ns,...vip])].sort().map(v=>opt(v));
    }
-   if(key==='metric')return (gamingSelected()?gamingMetrics:['totalAudio','gift','live','vipAgencies','vipRecharge']).map(v=>opt(v,tr(v)));
+   if(key==='metric')return ['totalAudio','gift','live','vipAgencies','vipRecharge','vipGamers'].map(v=>opt(v,tr(v)));
    if(key==='mode')return ['daily','monthly'].map(v=>opt(v,tr(v)));
    if(key==='day')return [...dates].reverse().map(v=>opt(v));
    if(key==='month')return allMonths.map(v=>opt(v,monthLabel(v)));
@@ -685,24 +687,9 @@ body.multi-embed{background:transparent}
  function closeMenus(except){filters.querySelectorAll('details[open]').forEach(d=>{if(d!==except)d.open=false})}
  function renderFilters(openKey=null){
    normalize();filters.replaceChildren();
-   const tabs=document.createElement('div');tabs.className='category-tabs';
-   const label=document.createElement('label');label.textContent=tr('category');
-   const categorySelect=document.createElement('select');
-   for(const value of ['performance','gaming']){
-     const option=document.createElement('option');option.value=value;option.textContent=tr(value);categorySelect.append(option);
-   }
-   categorySelect.value=category;
-   categorySelect.onchange=()=>{
-       category=categorySelect.value;
-       state.metric=gamingSelected()?['gamingWin']:['totalAudio'];active.metric=state.metric[0];
-       state.mode=gamingSelected()?['monthly']:['daily'];active.mode=state.mode[0];
-       state.group=['role'];active.group='role';
-       state.teams=category==='gaming'?['role:VIP']:['role:ACM','role:BD'];
-       state.bd=[];state.people=[];renderFilters();renderView();
-   };label.append(categorySelect);tabs.append(label);filters.append(tabs);
    const rechargeOnly=state.metric.length>0&&state.metric.every(v=>v==='vipRecharge');
    const keys=['group','teams',...(state.group.includes('role')&&(!state.teams.length||state.teams.includes('role:BD'))?['bd']:[]),'people','metric',
-    ...(rechargeOnly?[]:['mode',...(gamingSelected()?[]:[...(state.mode.includes('daily')?['day']:[]),...(state.mode.includes('monthly')?['month']:[])])])];
+    ...(rechargeOnly?[]:['mode',...(state.metric.every(v=>v==='vipGamers')?[]:[...(state.mode.includes('daily')?['day']:[]),...(state.mode.includes('monthly')?['month']:[])])])];
    for(const key of keys){
      const field=document.createElement('div');field.className='multi-field'+(key==='month'||key==='day'?' compact':'');
      const label=document.createElement('span');label.textContent=tr(key);field.append(label);
@@ -746,22 +733,22 @@ body.multi-embed{background:transparent}
  function renderView(){
    normalize();
    const required=['group','metric',...(!state.metric.length||state.metric.every(v=>v==='vipRecharge')?[]:['mode'])];
-   if(!gamingSelected()&&state.mode.includes('daily')&&state.metric.some(v=>v!=='vipRecharge'))required.push('day');
-   if(!gamingSelected()&&state.mode.includes('monthly')&&state.metric.some(v=>v!=='vipRecharge'))required.push('month');
+   if(!gamingSelected()&&state.mode.includes('daily')&&state.metric.some(v=>!['vipRecharge','vipGamers'].includes(v)))required.push('day');
+   if(!gamingSelected()&&state.mode.includes('monthly')&&state.metric.some(v=>!['vipRecharge','vipGamers'].includes(v)))required.push('month');
    if(required.some(k=>!state[k].length)){
      views.querySelectorAll('iframe').forEach(f=>lazyFrames.unobserve(f));
      views.replaceChildren();
      const message=document.createElement('p');message.className='muted';message.textContent=tr('selectRequired');views.append(message);return;
    }
    const scopes=teamScopes(),configs=[];
-   for(const group of state.group)for(const metric of state.metric){
+   for(const group of state.group)for(const selectedMetric of state.metric)for(const metric of (selectedMetric==='vipGamers'?gamingMetrics:[selectedMetric])){
      const snapshot=metric==='vipRecharge'||gamingMetrics.includes(metric);
      const modes=metric==='vipRecharge'?['monthly']:state.mode;
      for(const mode of modes){
        const periods=snapshot?[null]:(mode==='daily'?state.day:state.month);
        for(const period of periods){
          const date=snapshot?null:(mode==='monthly'?monthEnds.get(period):period);
-         const cfg={group,metric,mode,date,roles:scopes.roles,cns:scopes.cns,
+         const cfg={group,metric,mode,date,roles:gamingMetrics.includes(metric)?['VIP']:scopes.roles,cns:scopes.cns,
            bd:state.bd.length?state.bd:null,people:state.people.length?state.people:null};
          const periodLabel=period?(mode==='monthly'?monthLabel(period):period):tr(mode);
          const label=[tr(metric),...(metric==='vipRecharge'?[]:[tr(mode)]),...(period?[periodLabel]:[]),
