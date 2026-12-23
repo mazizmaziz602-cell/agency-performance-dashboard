@@ -55,7 +55,7 @@ html[dir=ltr] .value{text-align:left}
 <div class="field"><label for="groupSummary">الفريق</label><details id="groupFilter"><summary id="groupSummary">كل الفرق</summary><div id="groupMenu"></div></details></div>
 <div class="field" id="bdField" hidden><label for="bdType">فئة BD</label><select id="bdType"><option value="all">كل فئات BD</option><option value="O-BD">O-BD</option><option value="P-BD">P-BD</option><option value="BD">BD العام</option></select></div>
 <div class="field"><label for="person">الموظف</label><select id="person"></select></div>
-<div class="field"><label for="metric">مؤشر الأداء</label><select id="metric"><option value="totalAudio">إجمالي الغرف الصوتية</option><option value="combined">الغرف والمحادثات الخاصة معًا</option><option value="voice">ألماس الغرف الصوتية</option><option value="private">ألماس المحادثات الخاصة</option><option value="gift">عدد المضيفين المستلمين للهدايا</option><option value="live">عدد المضيفين النشطين</option><option value="vipAgencies">VIP مع الوكالات</option><option value="vipRecharge">شحن داعمي VIP</option><option value="gamingWin">ألماس الفوز في اللعب</option><option value="gamingBenefits">مكافآت اللعب</option><option value="gamingBet">ألماس الرهانات</option></select></div>
+<div class="field"><label for="metric">مؤشر الأداء</label><select id="metric"><option value="totalAudio">إجمالي الغرف الصوتية</option><option value="combined" hidden>الغرف والمحادثات الخاصة معًا</option><option value="voice">ألماس الغرف الصوتية</option><option value="private">ألماس المحادثات الخاصة</option><option value="gift" hidden>عدد المضيفين المستلمين للهدايا</option><option value="live">عدد المضيفين النشطين</option><option value="vipAgencies">VIP مع الوكالات</option><option value="vipRecharge">شحن داعمي VIP</option><option value="gamingWin">ألماس الفوز في اللعب</option><option value="gamingBenefits">مكافآت اللعب</option><option value="gamingBet">ألماس الرهانات</option></select></div>
 <div class="field" id="periodField"><label for="periodMode">طريقة العرض</label><select id="periodMode"><option value="daily">يومي</option><option value="monthly">شهري</option></select></div>
 <div class="field" id="dayField"><label for="day">تاريخ المقارنة</label><select id="day"></select></div>
 <div class="field" id="monthField" hidden><label for="monthSelect">Comparison month</label><select id="monthSelect"></select></div>
@@ -647,6 +647,8 @@ body.multi-embed{background:transparent}
  const roles=[...new Set(names.map(n=>roleCategory(data.groups[n].role)))].sort();
  const cns=[...new Set(names.map(n=>data.groups[n].cn).concat(vipEntries.map(v=>v.cn),gamingEntries.map(v=>v.cn)))].sort();
  const gamingMetrics=['gamingWin','gamingBenefits','gamingBet'];
+ // Retain these metrics in the source data for future review.
+ const hiddenMetrics=new Set(['combined','gift']);
  const gamingSelected=()=>false;
  function teamScopes(){
    const r=state.teams.filter(v=>v.startsWith('role:')).map(v=>v.slice(5));
@@ -669,7 +671,7 @@ body.multi-embed{background:transparent}
        .filter(v=>!c||c.includes(v.cn)).map(v=>v.name);
      return [...new Set([...ns,...vip])].sort().map(v=>opt(v));
    }
-   if(key==='metric')return ['totalAudio','combined','gift','live','vipAgencies','vipRecharge','vipGamers'].map(v=>opt(v,tr(v)));
+   if(key==='metric')return ['totalAudio','combined','gift','live','vipAgencies','vipRecharge','vipGamers'].filter(v=>!hiddenMetrics.has(v)).map(v=>opt(v,tr(v)));
    if(key==='mode')return ['daily','monthly'].map(v=>opt(v,tr(v)));
    if(key==='day')return [...dates].reverse().map(v=>opt(v));
    if(key==='month')return allMonths.map(v=>opt(v,monthLabel(v)));
