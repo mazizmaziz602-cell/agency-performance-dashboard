@@ -235,7 +235,7 @@ function render(){
  let closed=n===lastDay(m),priorDays=monthly&&closed?lastDay(prev):Math.min(n,lastDay(prev));
  let pd=prev+'-'+String(Math.min(n,lastDay(prev))).padStart(2,'0');
  let today=val(p,d),old=n<=lastDay(prev)?val(p,pd):null,cur=sum(p,m,n),prior=sum(p,prev,priorDays),full=sum(p,prev);
- $('kpis').classList.toggle('three',monthly);
+ $('kpis').classList.add('three');
  if(monthly){
    $('kpis').innerHTML=kpi(closed?'إجمالي الشهر المختار':'إجمالي الشهر حتى آخر يوم متاح',cur,'الفرق عن الفترة السابقة '+signed(cur,prior),change(cur,prior),'#a28aff')+
     kpi('إجمالي الشهر الماضي لنفس المدة',prior,prev,'','#36c9bc')+
@@ -243,8 +243,7 @@ function render(){
  }else{
    $('kpis').innerHTML=kpi('إجمالي اليوم المختار',today,'الفرق عن نفس اليوم الشهر الماضي '+signed(today,old),change(today,old),'#a28aff')+
     kpi('إجمالي الشهر حتى اليوم المختار',cur,'الفرق عن نفس المدة الشهر الماضي '+signed(cur,prior),change(cur,prior),'#36c9bc')+
-    kpi('إجمالي الشهر الماضي حتى نفس اليوم',prior,'حتى '+pd,'','#e5a249')+
-    kpi('إجمالي الشهر الماضي بالكامل',full,prev,'','#6885db');
+    kpi('إجمالي الشهر الماضي حتى نفس اليوم',prior,'حتى '+pd,'','#e5a249');
  }
  let remaining=cur==null||full==null?null:Math.max(0,full-cur),pct=cur==null||!full?null:cur/full*100;
  $('targetProgress').innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0"><div><span class="muted">المتبقي للوصول للهدف المرجعي</span><div class="value">'+fmt(remaining)+'</div></div><div><span class="muted">الهدف المرجعي</span><div class="value">'+fmt(full)+'</div></div><div><span class="muted">نسبة الإنجاز</span><div class="value">'+(pct==null?'—':pct.toFixed(1)+'%')+'</div></div></div><div class="bar" style="height:10px"><i style="width:'+Math.max(0,Math.min(100,pct||0))+'%"></i></div>'+(cur!=null&&full!=null&&cur>full?'<p class="muted" style="margin-top:8px">تجاوز الهدف '+signed(cur,full)+'</p>':'');
