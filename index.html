@@ -45,7 +45,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 html[dir=ltr] th,html[dir=ltr] td,html[dir=ltr] td button{text-align:left}
 html[dir=ltr] .value{text-align:left}
 </style>
-</head>
+<!-- learning-hub-theme --><style>
+:root{--bg:#101225;--surface:#1a2038;--border:#343d59;--text:#e9eaff;--muted:#aab4d1;--violet:#b5a5ff;--teal:#59e0ca}
+body{background:#101225;color:#e9eaff}
+header{background:radial-gradient(ellipse at 15% 10%,#6144b4,transparent 55%),linear-gradient(120deg,#162d49,#21143f);border-bottom:1px solid #55477e}
+.filters,.panel,.kpi{background:linear-gradient(145deg,#202840,#191d33);border-color:#343d59}
+.field select,.field input,#groupSummary{background:#13192c;border-color:#48516e}
+#uiLanguage button.active,#vipSwitch button.active{background:#49348a;border-color:#a48aff;color:white}
+</style><!-- /learning-hub-theme --></head>
 <body>
 <header><div class="brand"><span class="logo">✦</span> PartyChill | Performance Studio</div>
 <div id="uiLanguage" aria-label="Language"><button type="button" data-lang="ar">العربية</button><button type="button" data-lang="en">English</button></div><div class="hero"><div><h1>مركز متابعة الأداء</h1><p>الأداء اليومي والشهري للفريق، في لوحة واحدة</p></div><div class="stamp"><span class="dot"></span><span id="stamp"></span></div></div></header>
