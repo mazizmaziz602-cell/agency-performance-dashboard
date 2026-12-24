@@ -807,10 +807,14 @@ body.multi-embed{background:transparent}
 #idLookup{margin:18px auto;padding:20px;border:1px solid #394566;border-radius:20px;background:linear-gradient(120deg,#202a43,#181d33);color:#eff0ff}
 #idLookup h2{margin:0 0 5px;font-size:1.4rem}#idLookup .lookup-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:14px}
 #idLookup label{display:block;color:#b9c5e0;font-size:.9rem}#idLookup input[type=search],#idLookup select,#idLookup button{background:#10182b;border:1px solid #465474;border-radius:10px;color:#f2f1ff;padding:11px;font:inherit}
-#idLookup input[type=search]{width:min(320px,75vw);direction:ltr}#idLookup .lookup-card{padding:14px;margin-top:12px;background:#151d31;border:1px solid #35415e;border-radius:12px}
+#idLookup input[type=search]{width:min(190px,75vw);direction:ltr}#idLookup .lookup-card{padding:14px;margin-top:12px;background:#151d31;border:1px solid #35415e;border-radius:12px}
+#idLookup .lookup-controls{gap:10px;align-items:end}#idLookup .lookup-controls summary{min-width:105px;padding:10px}
+#idLookup .day-options{display:grid;grid-template-columns:repeat(5,34px);gap:3px;min-width:205px}
+#idLookup .day-options .lookup-month{padding:3px;gap:3px;font-size:.8rem}
+#idLookup .day-options button{grid-column:1/-1}
 #idLookup .lookup-card h3{margin:0 0 8px}#idLookup .lookup-row{display:flex;gap:12px;flex-wrap:wrap;color:#c6cfe4;margin:6px 0}
 #idLookup .lookup-month{display:inline-flex;align-items:center;gap:6px;padding:5px}#idLookup details{position:relative}#idLookup summary{cursor:pointer;padding:11px;border:1px solid #465474;border-radius:10px;background:#10182b}
-#idLookup .month-options{position:absolute;z-index:12;min-width:180px;max-height:240px;overflow:auto;padding:8px;background:#202a43;border:1px solid #465474;border-radius:10px}
+#idLookup .month-options,#idLookup .day-options{position:absolute;z-index:12;min-width:180px;max-height:240px;overflow:auto;padding:8px;background:#202a43;border:1px solid #465474;border-radius:10px}
 #idLookup .lookup-note{color:#aebbd6;font-size:.85rem}#idLookup strong{color:#faf7ff}
 </style>
 <script>
@@ -820,6 +824,7 @@ body.multi-embed{background:transparent}
  const number=v=>v==null?'—':Number(v).toLocaleString('en-US');
  const months=[...new Set((data.dates||[]).map(d=>d.slice(0,7)))].sort().reverse();
  const selected=new Set(months.slice(0,1));
+ const selectedDays=new Set();
  let query='',lastLang='';
  const words={
   ar:{title:'البحث الذكي بالمعرّف',desc:'ابحث بالمعرّف لعرض كل النتائج المطابقة في البيانات المتاحة.',id:'معرّف الحساب أو الوكالة',placeholder:'أدخل ID أو GID كاملًا',months:'الشهور',all:'كل الشهور',empty:'أدخل معرّفًا كاملًا لبدء البحث.',none:'لا توجد نتائج مطابقة في البيانات المتاحة للشهور المختارة.',agency:'وكالة',gaming:'نتائج اللعب',owner:'المسؤول',voice:'ألماس الغرف الصوتية',private:'ألماس الخاص',total:'إجمالي الغرف الصوتية',win:'ألماس الفوز',benefits:'مكافآت اللعب',bet:'ألماس الرهانات',missing:'بيانات الحسابات الفردية للمضيفين والداعمين غير متاحة في مصدر هذه اللوحة. قد لا تظهر مقارنة اللعب للشهور السابقة دون لقطة محفوظة.'},
@@ -827,6 +832,8 @@ body.multi-embed{background:transparent}
  };
  Object.assign(words.ar,{supporter:'داعم VIP',current:'شحن الشهر حتى آخر لقطة',prior:'الشهر الماضي لنفس الفترة',full:'إجمالي الشهر الماضي',missing:'بيانات المضيفين الفردية غير متاحة في مصدر هذه اللوحة. قد لا تظهر مقارنة اللعب للشهور السابقة دون لقطة محفوظة.'});
  Object.assign(words.en,{supporter:'VIP supporter',current:'Month-to-date recharge',prior:'Last month, same period',full:'Full previous month',missing:'Individual anchor records are unavailable in this dashboard source. Previous gaming months require a saved snapshot.'});
+ Object.assign(words.ar,{days:'الأيام',allDays:'كل الأيام',dailyMissing:'لا تتوفر بيانات يومية لهذا المؤشر في المصدر الحالي.'});
+ Object.assign(words.en,{days:'Days',allDays:'All days',dailyMissing:'Daily data for this metric is unavailable in the current source.'});
  const lang=()=>document.documentElement.lang==='en'?'en':'ar';
  const monthLabel=m=>{const [y,n]=m.split('-').map(Number);return new Intl.DateTimeFormat(lang()==='ar'?'ar':'en',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,n-1,1)))};
  function results(){
@@ -838,8 +845,11 @@ body.multi-embed{background:transparent}
    const rows=[];
    for(const m of months.filter(m=>selected.has(m))){
     const days=Object.entries(a.days||{}).filter(([d])=>d.startsWith(m));if(!days.length)continue;
-    const sum=k=>days.reduce((v,[,x])=>v+(Number(x[k])||0),0);
-    rows.push('<div class="lookup-row"><strong>'+esc(monthLabel(m))+'</strong><span>'+w.total+' '+number(sum('totalAudio'))+'</span><span>'+w.voice+' '+number(sum('voice'))+'</span><span>'+w.private+' '+number(sum('private'))+'</span></div>');
+    const filtered=days.filter(([d])=>!selectedDays.size||selectedDays.has(Number(d.slice(-2))));
+    const row=(label,items)=>{const sum=k=>items.reduce((v,[,x])=>v+(Number(x[k])||0),0);
+     return '<div class="lookup-row"><strong>'+esc(label)+'</strong><span>'+w.total+' '+number(sum('totalAudio'))+'</span><span>'+w.voice+' '+number(sum('voice'))+'</span><span>'+w.private+' '+number(sum('private'))+'</span></div>'};
+    if(selectedDays.size)rows.push(...filtered.sort(([a],[b])=>a.localeCompare(b)).map(([d,x])=>row(d,[[d,x]])));
+    else rows.push(row(monthLabel(m),filtered));
    }
    if(rows.length)html+='<article class="lookup-card"><h3>'+w.agency+' · '+esc(a.name)+' · '+esc(query)+'</h3><div class="lookup-note">'+w.owner+': '+esc(owner)+'</div>'+rows.join('')+'</article>';
   }
@@ -847,18 +857,26 @@ body.multi-embed{background:transparent}
   for(const a of g?.accounts||[]){
    if(String(a.uid)!==query)continue;
    const rows=[];
-   if(selected.has(latest))rows.push([latest,a]);
-   if(a.prior){const [y,m]=latest.split('-').map(Number),d=new Date(Date.UTC(y,m-2,1)),prev=d.toISOString().slice(0,7);if(selected.has(prev))rows.push([prev,a.prior])}
+   if(selectedDays.size){
+    const observed=(g.observedAt||'').slice(0,10),prior=g.priorDailyDate;
+    if(a.daily&&selected.has(observed.slice(0,7))&&selectedDays.has(Number(observed.slice(-2))))rows.push([observed,a.daily]);
+    if(a.priorDaily&&prior&&selected.has(prior.slice(0,7))&&selectedDays.has(Number(prior.slice(-2))))rows.push([prior,a.priorDaily]);
+   }else{
+    if(selected.has(latest))rows.push([latest,a]);
+    if(a.prior){const [y,m]=latest.split('-').map(Number),d=new Date(Date.UTC(y,m-2,1)),prev=d.toISOString().slice(0,7);if(selected.has(prev))rows.push([prev,a.prior])}
+   }
+   if(selectedDays.size&&!rows.length)html+='<article class="lookup-card"><h3>'+w.gaming+' · '+esc(query)+'</h3><p class="lookup-note">'+w.dailyMissing+'</p></article>';
    if(rows.length)html+='<article class="lookup-card"><h3>'+w.gaming+' · '+esc(query)+'</h3><div class="lookup-note">'+w.owner+': '+esc(a.name)+' · CN '+esc(a.cn)+'</div>'+rows.map(([m,v])=>'<div class="lookup-row"><strong>'+esc(monthLabel(m))+'</strong><span>'+w.win+' '+number(v.win)+'</span><span>'+w.benefits+' '+number(v.benefits)+'</span><span>'+w.bet+' '+number(v.bet)+'</span></div>').join('')+'</article>';
   }
   const supporters=data.vip?.supporterLookup;
   for(const a of supporters?.accounts||[]){
    if(String(a.uid)!==query)continue;
    const rows=[];
-   if(selected.has(supporters.month))rows.push([supporters.month,a.current,w.current]);
+   if(!selectedDays.size&&selected.has(supporters.month))rows.push([supporters.month,a.current,w.current]);
    const [y,m]=supporters.month.split('-').map(Number);
    const prev=new Date(Date.UTC(y,m-2,1)).toISOString().slice(0,7);
-   if(selected.has(prev)){rows.push([prev,a.prior,w.prior]);rows.push([prev,a.full,w.full])}
+   if(!selectedDays.size&&selected.has(prev)){rows.push([prev,a.prior,w.prior]);rows.push([prev,a.full,w.full])}
+   if(selectedDays.size)html+='<article class="lookup-card"><h3>'+w.supporter+' · '+esc(query)+'</h3><p class="lookup-note">'+w.dailyMissing+'</p></article>';
    if(rows.length)html+='<article class="lookup-card"><h3>'+w.supporter+' · '+esc(query)+'</h3><div class="lookup-note">'+w.owner+': '+esc(a.owner)+'</div>'+rows.map(([m,v,label])=>'<div class="lookup-row"><strong>'+esc(monthLabel(m))+'</strong><span>'+label+' '+number(v)+'</span></div>').join('')+'</article>';
   }
   box.innerHTML=(html||'<p class="lookup-note">'+w.none+'</p>')+'<p class="lookup-note">'+w.missing+'</p>';
@@ -868,6 +886,11 @@ body.multi-embed{background:transparent}
   root.innerHTML='<h2>'+w.title+'</h2><div class="lookup-note">'+w.desc+'</div><div class="lookup-controls"><div><label for="idQuery">'+w.id+'</label><input id="idQuery" type="search" inputmode="numeric" autocomplete="off" placeholder="'+w.placeholder+'" value="'+esc(query)+'"></div><div><label>'+w.months+'</label><details><summary id="lookupMonthLabel"></summary><div class="month-options"><button type="button" id="lookupAll">'+w.all+'</button>'+months.map(m=>'<label class="lookup-month"><input type="checkbox" value="'+m+'" '+(selected.has(m)?'checked':'')+'> '+esc(monthLabel(m))+'</label>').join('')+'</div></details></div></div><div id="idResults" aria-live="polite"></div>';
   const label=()=>{root.querySelector('#lookupMonthLabel').textContent=selected.size===months.length?w.all:[...selected].sort().reverse().map(monthLabel).join(' · ')||w.months};
   root.querySelector('#idQuery').oninput=e=>{query=e.target.value.trim();results()};
+  root.querySelector('.lookup-controls').insertAdjacentHTML('beforeend','<div><label>'+w.days+'</label><details><summary id="lookupDayLabel"></summary><div class="day-options"><button type="button" id="lookupAllDays">'+w.allDays+'</button>'+Array.from({length:31},(_,i)=>i+1).map(d=>'<label class="lookup-month"><input type="checkbox" value="'+d+'" '+(selectedDays.has(d)?'checked':'')+'> '+d+'</label>').join('')+'</div></details></div>');
+  const dayLabel=()=>{root.querySelector('#lookupDayLabel').textContent=selectedDays.size?[...selectedDays].sort((a,b)=>a-b).join(', '):w.allDays};
+  root.querySelectorAll('.day-options input').forEach(el=>el.onchange=()=>{const d=Number(el.value);if(el.checked)selectedDays.add(d);else selectedDays.delete(d);dayLabel();results()});
+  root.querySelector('#lookupAllDays').onclick=()=>{selectedDays.clear();root.querySelectorAll('.day-options input').forEach(el=>el.checked=false);dayLabel();results()};
+  dayLabel();
   root.querySelectorAll('.month-options input').forEach(el=>el.onchange=()=>{if(el.checked)selected.add(el.value);else selected.delete(el.value);label();results()});
   root.querySelector('#lookupAll').onclick=()=>{months.forEach(m=>selected.add(m));root.querySelectorAll('.month-options input').forEach(el=>el.checked=true);label();results()};
   label();results();
