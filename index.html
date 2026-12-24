@@ -619,6 +619,7 @@ body.multi-embed{background:transparent}
  const filters=document.createElement('section');filters.id='multiFilters';filters.className='filters';
  const views=document.createElement('section');views.id='multiViews';
  main.prepend(views);main.prepend(filters);
+ const lookup=document.getElementById('idLookup');if(lookup)main.prepend(lookup);
  const latest=dates.at(-1), allMonths=[...monthEnds.keys()].reverse();
  let category='performance';
  const state={group:['role'],teams:['role:ACM','role:BD'],bd:[],people:[],metric:['totalAudio'],mode:['daily'],day:[latest],month:[month(latest)]};
