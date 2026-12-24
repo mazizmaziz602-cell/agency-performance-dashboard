@@ -708,20 +708,27 @@ body.multi-embed{background:transparent}
    return {roles:r.length?r:null,cns:c.length?c:null};
  }
  function peopleWithResults(){
-   const periods=new Set();
    const previous=m=>{const [y,n]=m.split('-').map(Number);return new Date(Date.UTC(y,n-2,1)).toISOString().slice(0,7)};
-   if(state.mode.includes('daily'))for(const d of state.day){periods.add(d);const p=previous(d.slice(0,7))+d.slice(7);periods.add(p)}
-   if(state.mode.includes('monthly'))for(const m of state.month)for(const x of [m,previous(m)])for(const d of dates)if(d.startsWith(x))periods.add(d);
-   const metrics=state.metric.filter(v=>!['vipRecharge','vipGamers'].includes(v)).map(v=>({vipAgencies:'voice',totalAudio:'totalAudio',combined:'totalAudio'}[v]||v));
-   const result=new Set();
+   const periods=new Set();
+   if(state.mode.includes('daily'))for(const d of state.day){
+     periods.add(d);const [y,m,day]=d.split('-').map(Number);
+     const p=previous(d.slice(0,7)),[py,pm]=p.split('-').map(Number);
+     if(day<=new Date(Date.UTC(py,pm,0)).getUTCDate())periods.add(p+d.slice(7));
+   }
+   if(state.mode.includes('monthly'))for(const m of state.month)for(const d of dates)
+     if(d.startsWith(m)||d.startsWith(previous(m)))periods.add(d);
+   const result=new Set(), metrics=state.metric.map(v=>({vipAgencies:'voice',totalAudio:'voice',combined:'totalAudio'}[v]||v))
+     .filter(v=>!['vipRecharge','vipGamers'].includes(v));
+   const vipOnly=state.metric.length>0&&state.metric.every(v=>['vipAgencies','vipRecharge','vipGamers'].includes(v));
    for(const n of names){
+     if(vipOnly&&String(data.groups[n]?.role||'').toUpperCase()!=='VIP')continue;
      if([...periods].some(d=>metrics.some(k=>Number(data.people[n]?.[d]?.[k])!==0&&data.people[n]?.[d]?.[k]!=null)))result.add(n);
-     if(metrics.includes('totalAudio')&&state.mode.includes('monthly')&&data.comparison?.[n]?.sourceSnapshot&&Object.values(data.comparison[n].sourceSnapshot).some(v=>v!==0)){
-       const latest=(data.comparisonSnapshotDate||'').slice(0,7);
-       if(state.month.some(m=>m===latest||m===previous(latest)))result.add(n);
+     if(metrics.includes('voice')&&state.mode.includes('monthly')&&!state.metric.includes('vipAgencies')){
+       const s=data.comparison?.[n]?.sourceSnapshot, latest=(data.comparisonSnapshotDate||'').slice(0,7);
+       if(s&&Object.values(s).some(v=>v!==0)&&state.month.some(m=>m===latest||m===previous(latest)))result.add(n);
      }
    }
-   if(state.metric.includes('vipRecharge')||state.metric.includes('vipAgencies'))for(const v of vipEntries)if([v.current,v.prior,v.full].some(x=>x!==0))result.add(v.name);
+   if(state.metric.includes('vipRecharge'))for(const v of vipEntries)if([v.current,v.prior,v.full].some(x=>x!=null&&x!==0))result.add(v.name);
    if(state.metric.includes('vipGamers'))for(const v of gamingEntries)if([v.win,v.benefits,v.bet,v.priorBet,v.fullBet].some(x=>x!=null&&x!==0))result.add(v.name);
    return result;
  }
@@ -734,10 +741,10 @@ body.multi-embed{background:transparent}
    if(key==='bd')return ['O-BD','P-BD','BD'].map(v=>opt(v,v==='BD'?tr('general'):v));
    if(key==='people'){
      const {roles:r,cns:c}=teamScopes();
-     const ns=names.filter(n=>{const g=data.groups[n];return (!r||r.includes(roleCategory(g.role)))&&(!c||c.includes(g.cn))&&
+     const ns=names.filter(n=>{const g=data.groups[n];return (!state.metric.length||!state.metric.every(v=>['vipAgencies','vipRecharge','vipGamers'].includes(v))||String(g.role).toUpperCase()==='VIP')&&(!r||r.includes(roleCategory(g.role)))&&(!c||c.includes(g.cn))&&
        (!state.bd.length||roleCategory(g.role)!=='BD'||state.bd.includes(String(g.role).toUpperCase()))});
      const vip=[...(state.metric.includes('vipGamers')?gamingEntries:[]),
-       ...(state.metric.some(v=>['vipRecharge','vipAgencies'].includes(v))?vipEntries:[])]
+       ...(state.metric.includes('vipRecharge')?vipEntries:[])]
        .filter(v=>!c||c.includes(v.cn)).map(v=>v.name);
      const available=peopleWithResults();
      return [...new Set([...ns,...vip])].filter(n=>available.has(n)).sort().map(v=>opt(v));
