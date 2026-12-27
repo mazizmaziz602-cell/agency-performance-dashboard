@@ -661,9 +661,20 @@ apply();observe();
  function selectedDay(){return $('periodMode').value==='monthly'?monthEnds.get($('monthSelect').value)||dates.at(-1):$('day').value||dates.at(-1)}
  function agencyValue(a){
    const d=selectedDay(),key=metricKey();
-   const ds=$('periodMode').value==='monthly'?dates.filter(x=>month(x)===month(d)&&x<=d):[d];
-   const vals=ds.filter(x=>a.days?.[x]!=null).map(x=>a.days[x][key]).filter(v=>v!=null);
+   const vals=dates.filter(x=>month(x)===month(d)&&x<=d&&a.days?.[x]!=null)
+     .map(x=>a.days[x][key]).filter(v=>v!=null);
    return vals.length?vals.reduce((a,b)=>a+b,0):null;
+ }
+ function agencyMonthLabel(){
+   return month(selectedDay())===month(dates.at(-1))
+     ?label('إجمالي الوكالة هذا الشهر','Total agency this month')
+     :label('إجمالي الوكالة في الشهر المختار','Total agency in selected month');
+ }
+ function agencyById(id){
+   for(const list of Object.values(data.agencies||{})){
+     const match=list.find(a=>String(a.id)===String(id));if(match)return match;
+   }
+   return null;
  }
  function agencyDetails(id){
    const d=selectedDay(), m=month(d), latest=month(dates.at(-1)),previous=prevMonth(dates.at(-1));
@@ -677,18 +688,25 @@ apply();observe();
    const metric=$('metric').value;
    if(rechargeMode()||gamingMode()){
      const allowed=new Set(vipSelected().filter(v=>v.name===name).map(v=>v.cn));
-     const gamingKey={gamingWin:'win',gamingBenefits:'benefits',gamingBet:'bet'}[metric];
-     const rows=gamingMode()?(data.vip?.gaming?.accounts||[]).filter(a=>a.name===name&&allowed.has(a.cn)).map(a=>({uid:a.uid,v:a[gamingKey]})):
-       (data.vip?.supporterLookup?.accounts||[]).filter(a=>a.owner===name&&allowed.has(a.cn)).map(a=>({uid:a.uid,v:a.current}));
-     rows.sort((a,b)=>(b.v??-Infinity)-(a.v??-Infinity)||a.uid.localeCompare(b.uid));
-     return table([label('معرّف الحساب','Account ID'),gamingMode()?label('قيمة اللعب المختارة','Selected gaming value'):label('شحن الشهر الحالي','Current month recharge')],rows.filter(a=>a.v!=null&&a.v!==0).map(a=>[safe(a.uid),fmt(a.v)]));
+     if(gamingMode()){
+       const rows=(data.vip?.gaming?.accounts||[]).filter(a=>a.name===name&&allowed.has(a.cn))
+         .filter(a=>a.bet||a.win).sort((a,b)=>(b.bet??-Infinity)-(a.bet??-Infinity)||a.uid.localeCompare(b.uid));
+       const net=a=>a.win==null||a.bet==null?null:a.win-a.bet;
+       const signedNet=v=>v==null?'—':(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
+       return table([label('معرّف اللاعب','Player ID'),label('إجمالي الرهانات','Total bets'),label('صافي الفوز أو الخسارة','Net win / loss')],
+         rows.map(a=>[safe(a.uid),fmt(a.bet),signedNet(net(a))]))+
+         note('الصافي محسوب من ألماس الفوز ناقص ألماس الرهانات، دون المكافآت.','Net is winning diamonds minus bet diamonds, excluding benefits.');
+     }
+     const rows=(data.vip?.supporterLookup?.accounts||[]).filter(a=>a.owner===name&&allowed.has(a.cn))
+       .filter(a=>a.current!=null&&a.current!==0).sort((a,b)=>b.current-a.current||a.uid.localeCompare(b.uid));
+     return table([label('معرّف الحساب','Account ID'),label('شحن الشهر الحالي','Current month recharge')],rows.map(a=>[safe(a.uid),fmt(a.current)]));
    }
    if(metric==='vipAgencies'){
      const d=selectedDay(), rows=(data.vipOpened?.[name]?.agencies||[]).filter(a=>a.opened<=d);
-     return table([label('الوكالة','Agency'),label('تاريخ الفتح','Opening date')],rows.map(a=>[button('agency',a.id,a.name||a.id),safe(a.opened)]));
+     return table([label('الوكالة','Agency'),agencyMonthLabel(),label('تاريخ الفتح','Opening date')],rows.map(a=>[button('agency',a.id,a.name||a.id),fmt(agencyValue(agencyById(a.id)||{})),safe(a.opened)]));
    }
    const rows=(data.agencies?.[name]||[]).map(a=>({...a,value:agencyValue(a)})).sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)||a.name.localeCompare(b.name));
-   return table([label('الوكالة','Agency'),label('قيمة المؤشر','Metric value')],rows.map(a=>[button('agency',a.id,a.name||a.id),fmt(a.value)]));
+   return table([label('الوكالة','Agency'),agencyMonthLabel()],rows.map(a=>[button('agency',a.id,a.name||a.id),fmt(a.value)]));
  }
  function toggle(btn,kind,id){
    const row=btn.closest('tr');if(!row)return;
