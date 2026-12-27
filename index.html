@@ -263,7 +263,13 @@ function renderAcmComparison(d,monthly){
    if(snapshot)return {name,cn:r.cn,...snapshot};
    return {name,cn:r.cn,full:metricKey()==='voice'&&prev===data.comparisonLastMonth&&part.sourceLastMonth!=null?part.sourceLastMonth:period(part.days||{},prev,31),prior:period(part.days||{},prev,through),current:period(part.days||{},m,n)};
  });
- rows.sort((a,b)=>a.cn.localeCompare(b.cn)||a.name.localeCompare(b.name));
+ const mom=r=>r.current==null||r.prior==null||r.prior===0?null:(r.current-r.prior)/r.prior;
+ rows.sort((a,b)=>{
+   const x=mom(a),y=mom(b);
+   if(x==null&&y!=null)return 1;
+   if(y==null&&x!=null)return -1;
+   return (x==null?0:y-x)||a.cn.localeCompare(b.cn)||a.name.localeCompare(b.name);
+ });
  const cell=v=>'<td class="num">'+fmt(v)+'</td>';
  $('acmRows').innerHTML=rows.map(r=>'<tr><td>'+esc(r.cn)+'</td><td>'+esc(r.name)+'</td>'+cell(r.full)+cell(r.prior)+cell(r.current)+'<td>'+change(r.current,r.prior)+'</td></tr>').join('');
  const totals=['full','prior','current'].map(k=>rows.some(r=>r[k]!=null)?rows.reduce((s,r)=>s+(r[k]||0),0):null);
