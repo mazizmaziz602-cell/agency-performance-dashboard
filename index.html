@@ -707,21 +707,22 @@ apply();observe();
      m===prev?comparisonCells(a.full,null,null):comparisonCells(null,null,null);
  }
  function agencyDetails(id){
-   if(!rechargeMode()&&!gamingMode()){
-     const a=agencyById(id);
-     if(!a)return note('لا توجد بيانات للوكالة.','Agency data unavailable.');
+   let summary='';
+   const a=agencyById(id);
+   if(a){
      const d=selectedDay(),m=month(d),prev=prevMonth(d),n=daynum(d);
      const ds=[snapshotDate(m,n),snapshotDate(prev,Math.min(n,lastDay(prev))),snapshotDate(prev)];
      const labels=[label('يوم المقارنة','Selected day'),label('نفس اليوم الشهر الماضي','Previous month, same day'),label('آخر يوم الشهر الماضي','Previous month end')];
      const count=(date,key)=>fmt(date?a.days?.[date]?.[key]:null);
-     return note('أعداد يومية من لارك. إجمالي المضيفين هو العدد المسجل في ذلك اليوم.','Daily counts from Lark. Total anchors is the registered count on that day.')+
+     summary=note('أعداد يومية من لارك. إجمالي المضيفين هو العدد المسجل في ذلك اليوم.','Daily counts from Lark. Total anchors is the registered count on that day.')+
        table([label('الفترة','Period'),label('التاريخ','Date'),label('المضيفون النشطون','Active anchors'),label('إجمالي المضيفين','Total anchors'),label('مستلمو الهدايا','Anchors receiving gifts')],
          ds.map((date,i)=>[labels[i],safe(date||'—'),count(date,'live'),count(date,'anchorTotal'),count(date,'gift')]));
    }
    const rows=(data.vip?.supporterLookup?.accounts||[]).filter(a=>String(a.agencyId||'')===String(id)&&(a.current||a.prior||a.full))
      .sort((a,b)=>b.current-a.current||a.uid.localeCompare(b.uid));
-   return note('مقارنة شحن الداعمين من لقطة VIP الشهرية المتاحة.','Supporter recharge comparison from the available monthly VIP snapshot.')+
-     table([label('معرّف الداعم','Supporter ID'),...comparisonHeads()],rows.map(a=>[safe(a.uid),...supporterCells(a)]));
+   return summary+
+     note('الحسابات المرتبطة بالوكالة · مقارنة شحن الداعمين من تراكر VIP.','Accounts linked to this agency · supporter recharge comparison from VIP Tracker.')+
+     table([label('معرّف الحساب','Account ID'),...comparisonHeads()],rows.map(a=>[safe(a.uid),...supporterCells(a)]));
  }
  function personDetails(name){
    const metric=$('metric').value;
